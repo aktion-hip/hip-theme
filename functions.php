@@ -96,6 +96,25 @@ endif;
 
 add_action( 'wp_enqueue_scripts', 'hip_styles' );
 
+/**
+ * Hide the comment link block when a post has no approved comments.
+ *
+ * @param string   $block_content The block content.
+ * @param array    $block         The full block, including name and attributes.
+ * @param WP_Block $instance      The block instance.
+ * @return string
+ */
+function hip_hide_empty_comment_link( $block_content, $block, $instance ) {
+    $post_id = isset( $instance->context['postId'] ) ? (int) $instance->context['postId'] : 0;
+
+    if ( $post_id > 0 && 0 === (int) get_comments_number( $post_id ) ) {
+        return '';
+    }
+
+    return $block_content;
+}
+add_filter( 'render_block_core/post-comments-link', 'hip_hide_empty_comment_link', 10, 3 );
+
 // Add setting using the Settings API
 add_action( 'admin_init', 'wp_hip_settings_api_init' );
 
